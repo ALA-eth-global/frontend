@@ -6,6 +6,8 @@ import { ResultsSection } from "./results-section";
 import { useState } from "react";
 import Link from "next/link";
 import { Play } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api-config";
+import { calculateAlpha } from "@/lib/alpha-calculator";
 
 export function UploadDashboard() {
   const [hovering, setHovering] = useState(false);
@@ -45,15 +47,44 @@ export function UploadDashboard() {
     setIsTesting(true);
     
     // Simulate testing process with animation
-    setTimeout(() => {
-      setIsTesting(false);
-      setTestResults({
-        alpha: 0.85, // Alpha (Delta NAV) score
-        paperLink: "/ALA_hackathon (2).pdf", // Link to the evaluation framework paper
-        tokenAddress: tokenAddress, // Token address used for testing
-        status: "success",
-        message: "Model tested successfully"
-      });
+    // In production, this would call the actual testing API
+    setTimeout(async () => {
+      try {
+        // TODO: Replace with actual API call to testing backend
+        // const response = await fetch(`${API_BASE_URL}/backtest/simple`, {
+        //   method: 'POST',
+        //   headers: { 'Content-Type': 'application/json' },
+        //   body: JSON.stringify({
+        //     tokenAddress: tokenAddress.trim(),
+        //     controls: parsedControls, // Parse from uploaded file
+        //     initialCapital: 100000,
+        //     days: 30
+        //   })
+        // });
+        // const data = await response.json();
+        
+        // For now, simulate results with correct alpha calculation
+        // Alpha formula: α = (NAV_strat(T) - NAV_bench(T)) / NAV_bench(T)
+        const strategyNAV = 1450.69;
+        const benchmarkNAV = 1072.24;
+        const alpha = calculateAlpha(strategyNAV, benchmarkNAV); // = 0.352953 (35.30%)
+        
+        setIsTesting(false);
+        setTestResults({
+          alpha, // Alpha as decimal (e.g., 0.015 = 1.5% outperformance)
+          alphaPercent: alpha * 100, // Alpha as percentage
+          alphaAbsolute: strategyNAV - benchmarkNAV, // Dollar difference
+          strategyNAV,
+          benchmarkNAV,
+          paperLink: "/ALA_hackathon (3).pdf", // Link to the official evaluation framework PDF
+          tokenAddress: tokenAddress, // Token address used for testing
+          status: "success",
+          message: "Model tested successfully"
+        });
+      } catch (error) {
+        setIsTesting(false);
+        alert(`Error testing model: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
     }, 3000); // 3 seconds of animation
   };
 

@@ -160,15 +160,38 @@ export function ResultsSection({ isTesting, results, uploadedFile }: ResultsSect
 
         {/* Alpha Score Section - Compact */}
         <div className="border border-primary/40 rounded-lg p-4 bg-primary/5">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 mb-2">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-primary" />
-              <span className="font-mono text-xs font-semibold text-foreground/80 uppercase">Alpha (Delta NAV)</span>
+              <span className="font-mono text-xs font-semibold text-foreground/80 uppercase">Alpha (α)</span>
             </div>
-            <p className="font-mono text-2xl font-bold text-primary">
-              {results.alpha !== undefined ? results.alpha.toFixed(2) : '0.00'}
-            </p>
+            <div className="text-right">
+              <p className="font-mono text-2xl font-bold text-primary">
+                {results.alpha !== undefined ? (results.alpha * 100).toFixed(2) : '0.00'}%
+              </p>
+              {results.alpha !== undefined && (
+                <p className="font-mono text-xs text-foreground/60 mt-1">
+                  α = {(results.alpha || 0).toFixed(6)}
+                </p>
+              )}
+            </div>
           </div>
+          {results.strategyNAV !== undefined && results.benchmarkNAV !== undefined && (
+            <div className="mt-3 pt-3 border-t border-border/40 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <p className="font-mono text-foreground/60 mb-1">Strategy NAV</p>
+                <p className="font-mono font-semibold text-foreground/90">
+                  ${results.strategyNAV.toFixed(2)}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-foreground/60 mb-1">Benchmark NAV</p>
+                <p className="font-mono font-semibold text-foreground/90">
+                  ${results.benchmarkNAV.toFixed(2)}
+                </p>
+              </div>
+            </div>
+          )}
           {results.paperLink && (
             <a
               href={results.paperLink}
